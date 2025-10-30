@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Conocimientos en Ofimática</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .evaluation-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin: 30px auto;
+        }
+        
+        .evaluation-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .question-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .question-number {
+            background: var(--secondary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .option-label {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-label:hover {
+            border-color: var(--secondary-color);
+            background: #e3f2fd;
+        }
+        
+        .option-label.selected {
+            border-color: var(--success-color);
+            background: #e8f5e8;
+        }
+        
+        .progress-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-evaluation {
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-evaluation:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success-color) 0% 70%, #e0e0e0 70% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .competency-level {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px;
+        }
+        
+        .level-basic { background: #ffeb3b; color: #333; }
+        .level-intermediate { background: #ff9800; color: white; }
+        .level-advanced { background: #4caf50; color: white; }
+        .level-expert { background: #2196f3; color: white; }
+        
+        .print-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        
+        .timer {
+            background: var(--accent-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Encabezado de Evaluación -->
+        <div class="evaluation-container">
+            <div class="evaluation-header">
+                <h1><i class="fas fa-clipboard-check me-2"></i>Evaluación de Conocimientos en Ofimática</h1>
+                <p class="lead mb-0">Sistema de Reforzamiento Educativo - Agua Blanca, Jutiapa</p>
+            </div>
+            
+            <div class="p-4">
+                <!-- Información del Docente -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">Nombre Completo:</label>
+                            <input type="text" class="form-control" id="teacherName" placeholder="Ingrese su nombre completo">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label fw-bold">Centro Educativo:</label>
+                            <input type="text" class="form-control" id="schoolName" placeholder="Nombre de la escuela">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progreso -->
+                <div class="progress-section">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Progreso de la evaluación</span>
+                        <span id="progressText">1/15</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" id="progressBar" style="width: 6.66%"></div>
+                    </div>
+                </div>
+                
+                <!-- Timer -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="timer">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="timer">45:00</span>
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-question-circle me-2"></i>
+                        15 preguntas • 45 minutos
+                    </div>
+                </div>
+                
+                <!-- Preguntas -->
+                <div id="questionsContainer">
+                    <!-- Las preguntas se cargarán aquí dinámicamente -->
+                </div>
+                
+                <!-- Navegación -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-outline-secondary" id="prevBtn" disabled>
+                        <i class="fas fa-arrow-left me-2"></i>Anterior
+                    </button>
+                    <button class="btn-evaluation" id="nextBtn">
+                        Siguiente<i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                    <button class="btn-evaluation" id="submitBtn" style="display: none;">
+                        <i class="fas fa-paper-plane me-2"></i>Finalizar Evaluación
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Resultados -->
+        <div class="results-container" id="resultsContainer">
+            <div class="text-center mb-4">
+                <h2><i class="fas fa-chart-line me-2"></i>Resultados de la Evaluación</h2>
+                <p class="lead" id="resultsSubtitle"></p>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <div class="score-circle">
+                        <div class="score-inner">
+                            <span id="finalScore">0</span>%
+                        </div>
+                    </div>
+                    <h4 id="competencyLevel" class="competency-level level-basic">BÁSICO</h4>
+                    <p class="text-muted">Puntuación Obtenida</p>
+                </div>
+                
+                <div class="col-md-8">
+                    <h5>Desglose por Áreas</h5>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Procesadores de Texto</span>
+                            <span id="scoreWord">0%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar" id="progressWord" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Hojas de Cálculo</span>
+                            <span id="scoreExcel">0%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar" id="progressExcel" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Presentaciones</span>
+                            <span id="scorePowerPoint">0%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar" id="progressPowerPoint" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Conceptos Generales</span>
+                            <span id="scoreConcepts">0%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar" id="progressConcepts" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Recomendaciones de Estudio</h5>
+                <div id="recommendations" class="p-3 bg-light rounded">
+                    <!-- Recomendaciones se cargarán aquí -->
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button class="print-btn me-3" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Imprimir Resultados
+                </button>
+                <button class="btn-evaluation" onclick="restartEvaluation()">
+                    <i class="fas fa-redo me-2"></i>Realizar Otra Evaluación
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de preguntas
+        const questions = [
+            {
+                id: 1,
+                category: "Conceptos Generales",
+                question: "¿Qué es la ofimática?",
+                options: [
+                    "Un programa específico para oficinas",
+                    "Un conjunto de técnicas y herramientas informáticas para optimizar tareas de oficina",
+                    "Una marca de computadoras",
+                    "Un tipo de red empresarial"
+                ],
+                correct: 1,
+                explanation: "La ofimática se refiere al conjunto de técnicas, aplicaciones y herramientas informáticas que se utilizan en funciones de oficina para optimizar, automatizar y mejorar los procedimientos o tareas relacionadas."
+            },
+            {
+                id: 2,
+                category: "Procesadores de Texto",
+                question: "¿Cuál es la función principal de un procesador de texto como Microsoft Word?",
+                options: [
+                    "Crear hojas de cálculo",
+                    "Elaborar presentaciones",
+                    "Crear y editar documentos de texto",
+                    "Gestionar bases de datos"
+                ],
+                correct: 2,
+                explanation: "Los procesadores de texto están diseñados específicamente para crear, editar, formatear y guardar documentos de texto."
+            },
+            {
+                id: 3,
+                category: "Hojas de Cálculo",
+                question: "¿Qué fórmula se utiliza en Excel para sumar un rango de celdas?",
+                options: [
+                    "=COUNT()",
+                    "=SUM()",
+                    "=ADD()",
+                    "=TOTAL()"
+                ],
+                correct: 1,
+                explanation: "La función SUM() en Excel se utiliza para sumar los valores de un rango de celdas específico."
+            },
+            {
+                id: 4,
+                category: "Presentaciones",
+                question: "En PowerPoint, ¿qué es una diapositiva maestra?",
+                options: [
+                    "La primera diapositiva de la presentación",
+                    "Una plantilla que define el diseño de todas las diapositivas",
+                    "La diapositiva más importante",
+                    "Una diapositiva con animaciones especiales"
+                ],
+                correct: 1,
+                explanation: "La diapositiva maestra permite definir estilos, diseños y elementos que se aplicarán a todas las diapositivas de la presentación."
+            },
+            {
+                id: 5,
+                category: "Conceptos Generales",
+                question: "¿Qué extensión tienen normalmente los archivos de Microsoft Word?",
+                options: [
+                    ".xlsx",
+                    ".ppt",
+                    ".docx",
+                    ".pdf"
+                ],
+                correct: 2,
+                explanation: "Los archivos de Microsoft Word tienen la extensión .docx en sus versiones recientes."
+            },
+            {
+                id: 6,
+                category: "Hojas de Cálculo",
+                question: "¿Cómo se referencia una celda absoluta en Excel?",
+                options: [
+                    "A1",
+                    "$A$1",
+                    "A$1",
+                    "#A#1"
+                ],
+                correct: 1,
+                explanation: "En Excel, $A$1 referencia una celda de manera absoluta, manteniendo la referencia fija al copiar la fórmula."
+            },
+            {
+                id: 7,
+                category: "Procesadores de Texto",
+                question: "¿Qué función permite combinar varias celdas en una sola en Word?",
+                options: [
+                    "Unir celdas",
+                    "Combinar celdas",
+                    "Fusionar celdas",
+                    "Integrar celdas"
+                ],
+                correct: 2,
+                explanation: "La función 'Combinar celdas' en Word permite unir varias celdas de una tabla en una sola celda."
+            },
+            {
+                id: 8,
+                category: "Presentaciones",
+                question: "¿Qué tecla de acceso rápido se usa para iniciar una presentación en PowerPoint?",
+                options: [
+                    "F1",
+                    "F5",
+                    "Ctrl+P",
+                    "F12"
+                ],
+                correct: 1,
+                explanation: "La tecla F5 inicia la presentación de diapositivas desde el principio en PowerPoint."
+            },
+            {
+                id: 9,
+                category: "Hojas de Cálculo",
+                question: "¿Qué función de Excel se utiliza para encontrar el valor máximo en un rango?",
+                options: [
+                    "=MAXIMUM()",
+                    "=MAX()",
+                    "=HIGHEST()",
+                    "=TOP()"
+                ],
+                correct: 1,
+                explanation: "La función MAX() devuelve el valor más grande de un conjunto de valores en Excel."
+            },
+            {
+                id: 10,
+                category: "Procesadores de Texto",
+                question: "¿Qué característica permite ver cómo quedará el documento antes de imprimirlo?",
+                options: [
+                    "Vista preliminar",
+                    "Vista de diseño",
+                    "Vista previa de impresión",
+                    "Previsualización"
+                ],
+                correct: 2,
+                explanation: "La 'Vista previa de impresión' muestra exactamente cómo se verá el documento cuando sea impreso."
+            },
+            {
+                id: 11,
+                category: "Conceptos Generales",
+                question: "¿Qué programa se utiliza principalmente para gestionar correo electrónico?",
+                options: [
+                    "Excel",
+                    "PowerPoint",
+                    "Outlook",
+                    "Access"
+                ],
+                correct: 2,
+                explanation: "Microsoft Outlook es el programa de la suite Office especializado en gestión de correo electrónico."
+            },
+            {
+                id: 12,
+                category: "Presentaciones",
+                question: "¿Qué elemento de PowerPoint permite crear diagramas de flujo?",
+                options: [
+                    "Formas",
+                    "SmartArt",
+                    "Gráficos",
+                    "Tablas"
+                ],
+                correct: 1,
+                explanation: "SmartArt en PowerPoint proporciona plantillas predefinidas para crear diagramas de flujo y otros gráficos profesionales."
+            },
+            {
+                id: 13,
+                category: "Hojas de Cálculo",
+                question: "¿Qué significa la función =AVERAGE() en Excel?",
+                options: [
+                    "Calcula la suma de valores",
+                    "Calcula el promedio de valores",
+                    "Encuentra el valor mínimo",
+                    "Cuenta las celdas no vacías"
+                ],
+                correct: 1,
+                explanation: "La función AVERAGE() calcula el promedio (media aritmética) de un conjunto de números."
+            },
+            {
+                id: 14,
+                category: "Procesadores de Texto",
+                question: "¿Qué herramienta de Word permite revisar la ortografía y gramática?",
+                options: [
+                    "Revisar formato",
+                    "Revisar ortografía",
+                    "Editor",
+                    "Revisión"
+                ],
+                correct: 2,
+                explanation: "El 'Editor' en Word revisa automáticamente la ortografía, gramática y estilo del documento."
+            },
+            {
+                id: 15,
+                category: "Conceptos Generales",
+                question: "¿Qué es un PDF?",
+                options: [
+                    "Un formato de documento portátil",
+                    "Un programa de edición de video",
+                    "Un tipo de base de datos",
+                    "Un lenguaje de programación"
+                ],
+                correct: 0,
+                explanation: "PDF (Portable Document Format) es un formato de archivo que mantiene el formato original del documento independientemente del software o hardware."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timer;
+        let timeLeft = 45 * 60; // 45 minutos en segundos
+
+        // Inicializar evaluación
+        function initializeEvaluation() {
+            displayQuestion(0);
+            startTimer();
+        }
+
+        // Mostrar pregunta
+        function displayQuestion(index) {
+            const question = questions[index];
+            const questionsContainer = document.getElementById('questionsContainer');
+            
+            questionsContainer.innerHTML = `
+                <div class="question-card p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="question-number">${index + 1}</div>
+                        <div>
+                            <span class="badge bg-secondary">${question.category}</span>
+                            <h4 class="mb-0 mt-1">${question.question}</h4>
+                        </div>
+                    </div>
+                    
+                    <div class="options-container">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="question${index}" 
+                                       id="option${index}_${optIndex}" value="${optIndex}"
+                                       ${userAnswers[index] === optIndex ? 'checked' : ''}
+                                       onchange="selectAnswer(${index}, ${optIndex})">
+                                <label class="form-check-label option-label ${userAnswers[index] === optIndex ? 'selected' : ''}" 
+                                       for="option${index}_${optIndex}">
+                                    ${option}
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+            updateNavigation();
+        }
+
+        // Seleccionar respuesta
+        function selectAnswer(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+            const labels = document.querySelectorAll(`.option-label`);
+            labels.forEach(label => label.classList.remove('selected'));
+            event.target.nextElementSibling.classList.add('selected');
+        }
+
+        // Actualizar progreso
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `${currentQuestion + 1}/${questions.length}`;
+        }
+
+        // Actualizar navegación
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').style.display = currentQuestion < questions.length - 1 ? 'block' : 'none';
+            document.getElementById('submitBtn').style.display = currentQuestion === questions.length - 1 ? 'block' : 'none';
+        }
+
+        // Navegación
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion(currentQuestion);
+            }
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion(currentQuestion);
+            }
+        });
+
+        // Timer
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    submitEvaluation();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Enviar evaluación
+        document.getElementById('submitBtn').addEventListener('click', submitEvaluation);
+
+        function submitEvaluation() {
+            clearInterval(timer);
+            
+            // Calcular resultados
+            const results = calculateResults();
+            displayResults(results);
+            
+            // Mostrar resultados y ocultar evaluación
+            document.querySelector('.evaluation-container').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+        }
+
+        // Calcular resultados
+        function calculateResults() {
+            let correctAnswers = 0;
+            const categoryScores = {
+                "Procesadores de Texto": { correct: 0, total: 0 },
+                "Hojas de Cálculo": { correct: 0, total: 0 },
+                "Presentaciones": { correct: 0, total: 0 },
+                "Conceptos Generales": { correct: 0, total: 0 }
+            };
+
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    correctAnswers++;
+                    categoryScores[question.category].correct++;
+                }
+                categoryScores[question.category].total++;
+            });
+
+            const totalScore = Math.round((correctAnswers / questions.length) * 100);
+            
+            // Calcular puntajes por categoría
+            const categoryPercentages = {};
+            Object.keys(categoryScores).forEach(category => {
+                const score = categoryScores[category];
+                categoryPercentages[category] = score.total > 0 ? 
+                    Math.round((score.correct / score.total) * 100) : 0;
+            });
+
+            return {
+                totalScore,
+                categoryPercentages,
+                correctAnswers,
+                totalQuestions: questions.length
+            };
+        }
+
+        // Mostrar resultados
+        function displayResults(results) {
+            const teacherName = document.getElementById('teacherName').value || 'Docente';
+            const schoolName = document.getElementById('schoolName').value || 'Centro Educativo';
+            
+            document.getElementById('resultsSubtitle').textContent = 
+                `${teacherName} - ${schoolName}`;
+            
+            document.getElementById('finalScore').textContent = results.totalScore;
+            document.getElementById('scoreWord').textContent = `${results.categoryPercentages["Procesadores de Texto"]}%`;
+            document.getElementById('scoreExcel').textContent = `${results.categoryPercentages["Hojas de Cálculo"]}%`;
+            document.getElementById('scorePowerPoint').textContent = `${results.categoryPercentages["Presentaciones"]}%`;
+            document.getElementById('scoreConcepts').textContent = `${results.categoryPercentages["Conceptos Generales"]}%`;
+            
+            // Actualizar barras de progreso
+            document.getElementById('progressWord').style.width = `${results.categoryPercentages["Procesadores de Texto"]}%`;
+            document.getElementById('progressExcel').style.width = `${results.categoryPercentages["Hojas de Cálculo"]}%`;
+            document.getElementById('progressPowerPoint').style.width = `${results.categoryPercentages["Presentaciones"]}%`;
+            document.getElementById('progressConcepts').style.width = `${results.categoryPercentages["Conceptos Generales"]}%`;
+            
+            // Determinar nivel de competencia
+            const levelElement = document.getElementById('competencyLevel');
+            let levelText = '';
+            let levelClass = '';
+            
+            if (results.totalScore >= 90) {
+                levelText = 'EXPERT';
+                levelClass = 'level-expert';
+            } else if (results.totalScore >= 70) {
+                levelText = 'AVANZADO';
+                levelClass = 'level-advanced';
+            } else if (results.totalScore >= 50) {
+                levelText = 'INTERMEDIO';
+                levelClass = 'level-intermediate';
+            } else {
+                levelText = 'BÁSICO';
+                levelClass = 'level-basic';
+            }
+            
+            levelElement.textContent = levelText;
+            levelElement.className = `competency-level ${levelClass}`;
+            
+            // Generar recomendaciones
+            generateRecommendations(results);
+        }
+
+        // Generar recomendaciones
+        function generateRecommendations(results) {
+            const recommendations = document.getElementById('recommendations');
+            let html = '<ul class="mb-0">';
+            
+            if (results.totalScore < 50) {
+                html += '<li><strong>Se recomienda iniciar con los módulos básicos</strong> del sistema de reforzamiento</li>';
+            }
+            
+            if (results.categoryPercentages["Procesadores de Texto"] < 60) {
+                html += '<li><strong>Reforzar conocimientos en Procesadores de Texto:</strong> Formatos, estilos y herramientas avanzadas</li>';
+            }
+            
+            if (results.categoryPercentages["Hojas de Cálculo"] < 60) {
+                html += '<li><strong>Practicar con Hojas de Cálculo:</strong> Fórmulas básicas, funciones y gráficos</li>';
+            }
+            
+            if (results.categoryPercentages["Presentaciones"] < 60) {
+                html += '<li><strong>Mejorar habilidades en Presentaciones:</strong> Diseño de diapositivas y uso de multimedia</li>';
+            }
+            
+            if (results.categoryPercentages["Conceptos Generales"] < 60) {
+                html += '<li><strong>Repasar Conceptos Generales de Ofimática</strong> y herramientas disponibles</li>';
+            }
+            
+            html += '<li><strong>Utilizar los módulos interactivos</strong> del sistema para práctica guiada</li>';
+            html += '<li><strong>Participar en los webinars programados</strong> para resolver dudas específicas</li>';
+            html += '</ul>';
+            
+            recommendations.innerHTML = html;
+        }
+
+        // Reiniciar evaluación
+        function restartEvaluation() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            timeLeft = 45 * 60;
+            
+            document.getElementById('teacherName').value = '';
+            document.getElementById('schoolName').value = '';
+            
+            document.querySelector('.evaluation-container').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+            
+            initializeEvaluation();
+        }
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', initializeEvaluation);
+    </script>
+</body>
+</html>
